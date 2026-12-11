@@ -1,0 +1,3 @@
+# Cloudflare Pages: los archivos de /assets llevan su versión en el nombre, así que se guardan para siempre.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable

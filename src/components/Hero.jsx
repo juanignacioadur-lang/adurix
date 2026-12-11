@@ -1,114 +1,151 @@
-import { HERO_PHONES, PROJECTS, TIME_ZONE } from '../content/site.js';
-import { useClock, useMounted } from '../lib/hooks.js';
-import { Phone } from './Devices.jsx';
-import { Mark } from './Logo.jsx';
+import { Fragment, useEffect, useRef, useState } from 'react';
+import { DEMO, TIME_ZONE } from '../content/site.js';
+import { isCalm, useAutoplay, useClock, usePointerTilt } from '../lib/hooks.js';
 import { withDot } from '../lib/typography.jsx';
-import { ArrowDown, Lines, Swap } from './ui.jsx';
+import { Highlights } from './Highlights.jsx';
+import { ArrowDown, Bag, Check, Swap } from './ui.jsx';
 
-// Measured width of the headline per language, in em. `base` fits the longest line to the
-// viewport; `xl` also keeps the second line clear of the intro that sits beside it.
-const FIT = {
-  es: { '--fit-base': 7.62, '--fit-xl': 9.4 },
-  en: { '--fit-base': 8.7, '--fit-xl': 8.75 },
-};
-// One entry per phone on the stage: scroll speed, entrance delay and vertical offset.
-const PHONES = [
-  { pan: { '--pan': '54s', '--pan-delay': '1.4s' }, delay: 140, offset: 'mt-12 md:mt-16' },
-  { pan: { '--pan': '46s', '--pan-delay': '0.6s' }, delay: 0, offset: '' },
-  { pan: { '--pan': '50s', '--pan-delay': '2.2s' }, delay: 220, offset: 'mt-12 md:mt-9' },
-  { pan: { '--pan': '58s', '--pan-delay': '1s' }, delay: 320, offset: 'md:mt-24 max-md:hidden' },
-];
+/** The logo as light behind fluted glass. Loads after the text, so it never delays it. */
+function Glass({ anchor }) {
+  const canvas = useRef(null);
 
-export function Hero({ t, lang }) {
-  const mounted = useMounted();
-  const time = useClock(TIME_ZONE);
-  const cases = Object.fromEntries(t.work.cases.map((c, i) => [c.id, { ...c, n: i + 1 }]));
-  const on = mounted ? 'is-in' : '';
+  useEffect(() => {
+    let stop = null;
+    let cancelled = false;
+    const start = async () => {
+      const { mountGlass } = await import('../lib/glass.js');
+      if (cancelled || !canvas.current || !anchor.current) return;
+      stop = mountGlass(canvas.current, anchor.current, { calm: isCalm() });
+    };
+    const id = window.requestIdleCallback ? requestIdleCallback(start, { timeout: 800 }) : setTimeout(start, 200);
+    return () => {
+      cancelled = true;
+      if (window.cancelIdleCallback) cancelIdleCallback(id);
+      else clearTimeout(id);
+      stop?.();
+    };
+  }, [anchor]);
+
+  return <canvas ref={canvas} className="hero-glass" aria-hidden="true" />;
+}
+
+// What the shop owner sees at each second of the demo video (9.5 s).
+const stage = (s) => ({ order: s > 8.2 || s < 5, pay: s > 1.6 && s < 8.2, panel: s > 4.6 && s < 8.6 });
+
+function DemoPhone({ t, sceneRef }) {
+  const video = useRef(null);
+  const [on, setOn] = useState({ order: true, pay: true, panel: false });
+  const { order, pay, panel } = t.hero.toasts;
+  useAutoplay(video, DEMO.src);
+
+  const onTimeUpdate = (e) => {
+    const next = stage(e.currentTarget.currentTime);
+    setOn((prev) => (prev.order === next.order && prev.pay === next.pay && prev.panel === next.panel ? prev : next));
+  };
 
   return (
-    <section id="top" className="relative">
-      <div className="wrap pt-24 sm:pt-28 lg:pt-32">
-        <div className={`reveal ${on} t-label flex flex-wrap items-center justify-between gap-x-8 gap-y-2 text-mute`}>
-          <span>{t.hero.kicker}</span>
-          <span className="max-md:hidden">
-            {t.hero.place} <span aria-hidden="true">·</span> <span className="t-num">{time}</span>
-          </span>
-          <span className="flex items-center gap-2.5 text-ink">
-            <span className="live-dot text-blue" aria-hidden="true" />
-            {t.hero.status}
-          </span>
-        </div>
-
-        <div className="relative mt-7 lg:mt-9">
-          <Lines
-            as="h1"
-            lines={t.hero.title.map((line) => withDot(line))}
-            shown={mounted}
-            delay={100}
-            stagger={110}
-            className="hero-title t-display"
-            style={FIT[lang]}
-          />
-          <div
-            className={`reveal ${on} mt-8 max-w-xl xl:absolute xl:bottom-3 xl:right-0 xl:mt-0 xl:w-[34%] xl:max-w-[29rem]`}
-            style={{ '--d': '480ms' }}
-          >
-            <p className="text-lg leading-[1.4] text-ink/80 sm:text-[1.1875rem]">{t.hero.lede}</p>
-            <div className="mt-7 flex flex-wrap items-center gap-3">
-              <a href="#contact" className="btn btn-ink">
-                {t.hero.ctaPrimary}
-                <Swap />
-              </a>
-              <a href="#work" className="btn btn-line">
-                {t.hero.ctaSecondary}
-                <ArrowDown className="size-4" />
-              </a>
-            </div>
+    <div className="hero-phone" ref={sceneRef}>
+      <div className="p3d" role="img" aria-label={t.hero.demo}>
+        {[8, 7, 6, 5, 4, 3, 2, 1].map((i) => (
+          <i key={i} className="p3d-edge" style={{ '--i': i }} />
+        ))}
+        <i className="p3d-key" style={{ '--y': '21%', '--h': '7.5%' }} />
+        <i className="p3d-key" style={{ '--y': '30.5%', '--h': '7.5%' }} />
+        <div className="p3d-front">
+          <div className="p3d-screen">
+            <video ref={video} poster={DEMO.poster} muted loop playsInline preload="none" tabIndex={-1} onTimeUpdate={onTimeUpdate} />
           </div>
+          <i className="p3d-glare" />
         </div>
       </div>
 
-      {/* Stage: the live products, scrolling on their own. */}
-      <div className="on-blue relative mt-14 overflow-hidden bg-blue text-white lg:mt-20">
-        <Mark className="pointer-events-none absolute -right-[4%] top-[8%] h-[135%] text-white/[0.06] [--logo-accent:rgb(255_255_255/0.06)] max-md:hidden" />
-        <div className="wrap relative">
-          <div className={`reveal ${on} t-label flex items-center justify-between gap-6 pt-5 text-white/85`} style={{ '--d': '560ms' }}>
-            <span>{t.hero.stageNote}</span>
-            <a href="#work" className="link flex items-center gap-2 text-white max-sm:hidden">
-              {t.hero.stageHint}
-              <ArrowDown className="size-3.5" />
+      <div aria-hidden="true">
+        <div className="toast toast-order" data-on={on.order}>
+          <span className="toast-tile bg-blue text-white">
+            <Bag className="size-5" />
+          </span>
+          <span className="min-w-0">
+            <b>{order.title}</b>
+            <small>{order.text}</small>
+          </span>
+          <strong>{order.value}</strong>
+        </div>
+        <div className="toast toast-pay" data-on={on.pay}>
+          <span className="toast-tile bg-ink text-[1.0625rem] font-bold tracking-[-0.04em] text-white">{pay.value}</span>
+          <span className="min-w-0">
+            <b>{pay.title}</b>
+            <small>{pay.text}</small>
+          </span>
+        </div>
+        <div className="toast toast-panel" data-on={on.panel}>
+          <span className="toast-switch" />
+          <span className="min-w-0">
+            <b>{panel.title}</b>
+            <small>{panel.text}</small>
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function Hero({ t, lang }) {
+  const hero = useRef(null);
+  const scene = useRef(null);
+  const time = useClock(TIME_ZONE);
+  usePointerTilt(hero);
+
+  return (
+    <section id="top" ref={hero} className="hero on-dark">
+      <Glass anchor={scene} />
+
+      <div className="wrap hero-grid">
+        <div className="hero-copy">
+          <p className="hero-chip fade-up" style={{ '--d': '60ms' }}>
+            <span className="live-dot text-blue-bright" aria-hidden="true" />
+            {t.hero.status}
+            <span className="t-num text-white/70 max-sm:hidden">
+              {t.hero.place} {time}
+            </span>
+          </p>
+
+          <h1 key={lang} className="hero-title lines t-display text-nowrap!" style={{ '--em': t.hero.titleEm }}>
+            {t.hero.title.map((line, i) => (
+              <Fragment key={line}>
+                <span className="rise" style={{ '--d': `${140 + i * 100}ms` }}>
+                  <span>{withDot(line, 'text-blue-bright')}</span>
+                </span>{' '}
+              </Fragment>
+            ))}
+          </h1>
+
+          <p className="hero-lede t-lede fade-up" style={{ '--d': '220ms' }}>
+            {t.hero.lede}
+          </p>
+
+          <div className="hero-actions fade-up" style={{ '--d': '320ms' }}>
+            <a href="#contact" className="btn btn-white">
+              {t.hero.ctaPrimary}
+              <Swap />
+            </a>
+            <a href="#work" className="btn btn-ghost">
+              {t.hero.ctaSecondary}
+              <ArrowDown className="size-4 max-sm:hidden" />
             </a>
           </div>
 
-          <div className="flex h-[clamp(23rem,43vw,36rem)] items-start justify-center gap-[1.125rem] pt-9 md:gap-[clamp(1rem,3.6vw,4.5rem)] lg:pt-11">
-            {HERO_PHONES.map((id, i) => {
-              const c = cases[id];
-              const p = PHONES[i];
-              return (
-                <a
-                  key={id}
-                  href={`#case-${id}`}
-                  aria-label={`${c.name} — ${c.kind}`}
-                  className={`reveal ${on} block flex-none ${p.offset}`}
-                  style={{ '--d': `${560 + p.delay}ms` }}
-                >
-                  {/* w-0 + min-w-full: the label takes the phone's width instead of widening the column. */}
-                  <p className="t-label mb-3 flex w-0 min-w-full items-center justify-between gap-3 text-white/85 max-md:hidden">
-                    <span className="truncate">
-                      <span className="t-num text-white/70">0{c.n}</span> {c.name}
-                    </span>
-                    {PROJECTS[id].isNew ? (
-                      <span className="flex-none rounded-full bg-white px-2 py-0.5 text-[0.625rem] text-blue">{t.work.newLabel}</span>
-                    ) : (
-                      <ArrowDown className="size-3 flex-none" />
-                    )}
-                  </p>
-                  <Phone shot={PROJECTS[id].shots.phoneScroll} pan eager={i === 1} className="hero-phone" style={p.pan} />
-                </a>
-              );
-            })}
-          </div>
+          <ul className="hero-checks fade-up" style={{ '--d': '420ms' }}>
+            {t.hero.checks.map((item) => (
+              <li key={item}>
+                <Check className="size-4 flex-none text-blue-bright" />
+                {item}
+              </li>
+            ))}
+          </ul>
         </div>
+
+        <Highlights t={t} />
+        <DemoPhone t={t} sceneRef={scene} />
       </div>
     </section>
   );

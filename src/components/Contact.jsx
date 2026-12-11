@@ -1,11 +1,15 @@
 import { useRef, useState } from 'react';
-import { WHATSAPP_DISPLAY, waLink } from '../content/site.js';
+import { INSTAGRAM_HANDLE, INSTAGRAM_URL, WHATSAPP_DISPLAY, waLink } from '../content/site.js';
+import { withDot } from '../lib/typography.jsx';
 import { Mark } from './Logo.jsx';
-import { Lines, Reveal, Swap, WhatsAppIcon } from './ui.jsx';
+import { InstagramIcon, Lines, Reveal, Swap, Ticks, WhatsAppIcon } from './ui.jsx';
+
+/** Shows *bold* the way WhatsApp does. */
+const formatted = (text) => text.split(/\*([^*]+)\*/).map((part, i) => (i % 2 ? <b key={i}>{part}</b> : part));
 
 /**
  * The brief is written as a sentence: what the visitor fills in is the WhatsApp
- * message we receive.
+ * message we receive, and they see it being written.
  */
 export function Contact({ t }) {
   const c = t.contact;
@@ -31,26 +35,20 @@ export function Contact({ t }) {
     chips.current[next]?.focus();
   };
 
-  const sentence = 'text-[clamp(1.625rem,3.7vw,3.25rem)] font-[600] tracking-[-0.03em] [font-stretch:108%]';
-
   return (
-    <section id="contact" className="on-blue relative overflow-hidden bg-blue py-24 text-white lg:py-40">
-      <Mark className="pointer-events-none absolute -bottom-[12%] -right-[8%] h-[70%] text-white/[0.06] [--logo-accent:rgb(255_255_255/0.06)] max-lg:hidden" />
+    <section id="contact" className="contact on-blue">
+      <span className="flutes" aria-hidden="true" />
+      <Mark className="contact-mark" />
 
       <div className="wrap relative">
-        <div className="grid gap-x-6 gap-y-5 lg:grid-cols-12">
-          <p className="t-label text-white/70 lg:col-span-3 lg:pt-4">{c.label}</p>
-          <div className="lg:col-span-9">
-            <Lines as="h2" lines={c.title} className="t-display text-[clamp(3rem,9.6vw,9.25rem)]" />
-            <Reveal as="p" className="mt-8 max-w-lg text-lg leading-[1.4] text-white/85">
-              {c.intro}
-            </Reveal>
-          </div>
-        </div>
+        <Lines as="h2" lines={[c.title[0], withDot(c.title[1], 'text-blue-mist')]} className="t-display text-[clamp(3.125rem,10.5vw,11rem)]" />
+        <Reveal as="p" className="t-lede mt-6 max-w-xl text-white/88 lg:mt-8">
+          {c.intro}
+        </Reveal>
 
-        <form onSubmit={onSubmit} className="mt-16 grid gap-x-6 border-t border-white/25 pt-10 lg:mt-24 lg:grid-cols-12 lg:pt-14">
-          <Reveal className="lg:col-span-9 lg:col-start-4">
-            <div className={`${sentence} flex flex-wrap items-baseline gap-x-[0.4em] gap-y-3 leading-[1.2]`}>
+        <form onSubmit={onSubmit} className="contact-grid">
+          <Reveal className="min-w-0">
+            <div className="brief">
               <label htmlFor="brief-brand">{c.hi}</label>
               <input
                 id="brief-brand"
@@ -60,17 +58,13 @@ export function Contact({ t }) {
                 placeholder={c.brandPh}
                 aria-label={c.brandLabel}
                 autoComplete="organization"
-                maxLength={80}
-                className="brief-input min-w-[9ch] flex-1 basis-[12ch]"
+                maxLength={60}
+                className="brief-input"
               />
             </div>
 
-            <div
-              role="radiogroup"
-              aria-label={c.typeLabel}
-              className={`${sentence} mt-5 flex flex-wrap items-center gap-x-[0.35em] gap-y-[0.35em] leading-[1.2] lg:mt-6`}
-            >
-              <span className="mr-[0.1em]">{c.need}</span>
+            <div role="radiogroup" aria-label={c.typeLabel} className="brief mt-5 lg:mt-7">
+              <span>{c.need}</span>
               {c.types.map((option, i) => (
                 <button
                   key={option.full}
@@ -90,9 +84,9 @@ export function Contact({ t }) {
               ))}
             </div>
 
-            <div className="mt-12 lg:mt-14">
-              <label htmlFor="brief-details" className="t-label text-white/75">
-                {c.detailsLabel} <span className="text-white/70">({c.optional})</span>
+            <div className="mt-9 lg:mt-11">
+              <label htmlFor="brief-details" className="text-[1.0625rem] font-medium">
+                {c.detailsLabel} <span className="text-white/80">({c.optional})</span>
               </label>
               <textarea
                 id="brief-details"
@@ -101,30 +95,37 @@ export function Contact({ t }) {
                 onChange={(e) => setDetails(e.target.value)}
                 placeholder={c.detailsPh}
                 maxLength={600}
-                className="brief-input mt-4 block w-full resize-none text-xl leading-[1.4] lg:text-2xl"
+                className="brief-input mt-3 block w-full resize-none text-xl leading-[1.4] lg:text-[1.375rem]"
               />
             </div>
+          </Reveal>
 
-            <div className="mt-12 flex flex-wrap items-center gap-x-10 gap-y-6">
-              <button type="submit" className="btn btn-white h-16 gap-3 px-8 text-base">
-                <WhatsAppIcon className="size-5" />
-                {c.submit}
-                <Swap />
-              </button>
-              <p className="text-white/80">
-                {c.direct}:{' '}
-                <a
-                  href={waLink(c.quick(c.general))}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="link link-on t-num whitespace-nowrap font-semibold text-white"
-                >
-                  {WHATSAPP_DISPLAY}
-                </a>
+          <Reveal delay={120} className="contact-card">
+            <p className="text-[0.9375rem] font-semibold">{c.preview}</p>
+            <div className="contact-bubble" aria-live="polite">
+              <p>{formatted(message)}</p>
+              <p className="bubble-meta">
+                <Ticks className="w-[1.125rem] text-[#2f9fe0]" />
               </p>
             </div>
+            <button type="submit" className="btn btn-ink mt-4 h-16 w-full text-[1.0625rem]">
+              <WhatsAppIcon className="size-[1.375rem]" />
+              {c.submit}
+              <Swap />
+            </button>
           </Reveal>
         </form>
+
+        <div className="contact-direct">
+          <span className="text-white/80">{c.direct}</span>
+          <a href={waLink(c.quick(c.general))} target="_blank" rel="noopener noreferrer">
+            <WhatsAppIcon className="size-6" />
+            <span className="t-num">{WHATSAPP_DISPLAY}</span>
+          </a>
+          <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer">
+            <InstagramIcon className="size-6" />@{INSTAGRAM_HANDLE}
+          </a>
+        </div>
       </div>
     </section>
   );

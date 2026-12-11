@@ -1,0 +1,253 @@
+/* Story viewer. Loaded only when a highlight is opened. */
+@layer components {
+  .sv {
+    --sv-w: min(100vw, calc((100dvh - 10.5rem) * 9 / 16));
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+    background: transparent;
+    color: #fff;
+    outline: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+  .sv[open] {
+    display: grid;
+    justify-content: center;
+    animation: sv-in 0.5s var(--ease-expo) both;
+  }
+  .sv::backdrop {
+    background: rgb(8 8 10 / 0.93);
+    backdrop-filter: blur(18px);
+  }
+  @keyframes sv-in {
+    from {
+      opacity: 0;
+      transform: scale(0.94);
+    }
+  }
+
+  .sv-stage {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    gap: 0.75rem;
+    width: max(var(--sv-w), min(100vw, 20rem));
+    height: 100dvh;
+    padding: max(0.75rem, env(safe-area-inset-top)) 0 max(0.875rem, env(safe-area-inset-bottom));
+  }
+  .sv-head,
+  .sv-foot {
+    padding-inline: 0.625rem;
+    transition: opacity 0.2s linear;
+  }
+  .sv[data-held="true"] :is(.sv-head, .sv-foot, .sv-arrow, .sv-peek) {
+    opacity: 0;
+  }
+
+  .sv-bars {
+    display: flex;
+    gap: 0.25rem;
+    margin-bottom: 0.625rem;
+  }
+  .sv-bars span {
+    flex: 1;
+    height: 0.1875rem;
+    overflow: hidden;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.28);
+  }
+  .sv-bars i {
+    display: block;
+    height: 100%;
+    background: #fff;
+    transform: scaleX(var(--p, 0));
+    transform-origin: 0 50%;
+  }
+  .sv-bars [data-done="true"] i {
+    transform: none;
+  }
+
+  .sv-who {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-width: 0;
+    flex: 1;
+    line-height: 1.2;
+  }
+  .sv-avatar {
+    width: 2.5rem;
+    height: 2.5rem;
+    flex: none;
+  }
+  .sv-avatar .hl-cover,
+  .sv-peek .hl-cover {
+    border: 0;
+  }
+  .sv-avatar .hl-cover b,
+  .sv-peek .hl-cover b {
+    font-size: 0.8125rem;
+  }
+  .sv-who b,
+  .sv-who small {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .sv-who b {
+    font-size: 0.9375rem;
+    font-weight: 650;
+    letter-spacing: -0.012em;
+  }
+  .sv-who small {
+    color: rgb(255 255 255 / 0.68);
+    font-size: 0.8125rem;
+  }
+
+  .sv-view {
+    display: grid;
+    place-items: center;
+    min-height: 0;
+    container-type: size;
+  }
+  .sv-frame {
+    position: relative;
+    width: min(100cqw, 56.25cqh);
+    aspect-ratio: 9 / 16;
+    overflow: hidden;
+    border-radius: 1rem;
+    background: #151518;
+    touch-action: none;
+    cursor: pointer;
+  }
+  .sv-frame :is(img, video) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    pointer-events: none;
+    animation: sv-fade 0.35s linear both;
+  }
+  @keyframes sv-fade {
+    from {
+      opacity: 0;
+    }
+  }
+  .sv-wait {
+    position: absolute;
+    inset: 0;
+    width: 2.25rem;
+    height: 2.25rem;
+    margin: auto;
+    border: 3px solid rgb(255 255 255 / 0.22);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: sv-spin 0.9s linear infinite;
+  }
+  @keyframes sv-spin {
+    to {
+      transform: rotate(1turn);
+    }
+  }
+  .sv-foot .btn {
+    width: 100%;
+  }
+
+  .sv-arrow {
+    display: none;
+  }
+  .sv-peek {
+    display: none;
+  }
+  @media (min-width: 48rem) {
+    .sv-arrow {
+      position: fixed;
+      top: calc(50% - 1.75rem);
+      display: grid;
+      place-items: center;
+      width: 3.5rem;
+      height: 3.5rem;
+      border-radius: 50%;
+      background: #fff;
+      color: var(--color-ink);
+      transition:
+        background-color 0.3s var(--ease-swift),
+        color 0.3s var(--ease-swift),
+        opacity 0.2s linear;
+    }
+    .sv-arrow:hover {
+      background: var(--color-blue);
+      color: #fff;
+    }
+    .sv-arrow[data-side="prev"] {
+      right: calc(50% + var(--sv-w) / 2 + 1.75rem);
+    }
+    .sv-arrow[data-side="next"] {
+      left: calc(50% + var(--sv-w) / 2 + 1.75rem);
+    }
+  }
+  /* The neighbouring highlights wait at the sides. */
+  @media (min-width: 75rem) {
+    .sv-peek {
+      position: fixed;
+      top: 50%;
+      display: block;
+      width: calc(var(--sv-w) * 0.5);
+      aspect-ratio: 9 / 16;
+      overflow: hidden;
+      border-radius: 0.875rem;
+      transform: translateY(-50%);
+      transition:
+        transform 0.6s var(--ease-expo),
+        opacity 0.2s linear;
+    }
+    .sv-peek img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.32;
+      transition: opacity 0.4s var(--ease-swift);
+    }
+    .sv-peek > span {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-content: center;
+      justify-items: center;
+      gap: 0.75rem;
+      font-size: 1rem;
+      font-weight: 600;
+    }
+    .sv-peek .hl-cover {
+      width: 4rem;
+      height: 4rem;
+    }
+    .sv-peek:hover {
+      transform: translateY(-50%) scale(1.03);
+    }
+    .sv-peek:hover img {
+      opacity: 0.5;
+    }
+    .sv-peek[data-side="prev"] {
+      right: calc(50% + var(--sv-w) / 2 + 7.5rem);
+    }
+    .sv-peek[data-side="next"] {
+      left: calc(50% + var(--sv-w) / 2 + 7.5rem);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sv[open],
+    .sv-frame :is(img, video) {
+      animation: none;
+    }
+  }
+}

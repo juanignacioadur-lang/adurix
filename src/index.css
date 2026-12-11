@@ -1,4 +1,9 @@
 @import "tailwindcss";
+@import "./styles/header.css";
+@import "./styles/hero.css";
+@import "./styles/work.css";
+@import "./styles/orders.css";
+@import "./styles/sections.css";
 
 /* ------------------------------------------------------------------ *
  *  ADURIX — design tokens
@@ -9,24 +14,37 @@
   --font-mono: "Chivo Mono Variable", "Chivo Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 
   --color-ink: #0c0c0d;
-  --color-coal: #18181b;
+  --color-coal: #151518;
+  --color-slate: #202025;
   --color-paper: #f3f2ee;
   --color-bone: #e6e4dc;
   --color-blue: #2030e8;
+  --color-blue-deep: #141f9c;
   --color-blue-bright: #6373ff;
-  --color-mute: #65655f;
+  --color-blue-mist: #c3c9ff;
+  --color-mute: #62625c;
+  --color-ash: #a5a59e;
 
   --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-swift: cubic-bezier(0.3, 0.7, 0.2, 1);
+  --ease-spring: cubic-bezier(0.34, 1.5, 0.5, 1);
 }
 
 @layer base {
   html {
-    background: var(--color-paper);
+    /* Ink, so the overscroll above the hero and below the footer stays dark. */
+    background: var(--color-ink);
     color: var(--color-ink);
     scroll-behavior: smooth;
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
+  }
+  html.is-locked {
+    overflow: hidden;
+  }
+  /* Paper under every section, so no ink shows through where two of them meet. */
+  main {
+    background: var(--color-paper);
   }
 
   body {
@@ -49,7 +67,7 @@
   :focus-visible {
     outline: 2px solid var(--color-blue);
     outline-offset: 3px;
-    border-radius: 2px;
+    border-radius: 4px;
   }
   .on-dark :focus-visible {
     outline-color: var(--color-blue-bright);
@@ -65,6 +83,10 @@
   button {
     cursor: pointer;
   }
+  button,
+  a {
+    -webkit-tap-highlight-color: transparent;
+  }
 
   @media (prefers-reduced-motion: reduce) {
     html {
@@ -78,71 +100,93 @@
  * ------------------------------------------------------------------ */
 @utility wrap {
   width: 100%;
-  max-width: 92rem;
+  max-width: var(--wrap);
   margin-inline: auto;
-  padding-inline: clamp(1.25rem, 4vw, 3.5rem);
+  padding-inline: var(--gutter);
 }
 
 /* Big statements: Archivo, slightly expanded, tight. */
 @utility t-display {
   font-stretch: 112%;
-  font-weight: 650;
-  letter-spacing: -0.04em;
-  line-height: 0.9;
+  font-weight: 660;
+  letter-spacing: -0.042em;
+  line-height: 0.92;
+  text-wrap: balance;
 }
 
 @utility t-title {
   font-stretch: 110%;
-  font-weight: 620;
+  font-weight: 630;
   letter-spacing: -0.03em;
-  line-height: 1.02;
+  line-height: 1.04;
+  text-wrap: balance;
 }
 
-/* Small caps-style labels in Chivo Mono. Used sparingly. */
+/* Data and small print in Chivo Mono. Never as a section eyebrow. */
 @utility t-label {
   font-family: var(--font-mono);
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-weight: 450;
-  line-height: 1.35;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  line-height: 1.4;
+  letter-spacing: 0.02em;
 }
 
 @utility t-num {
   font-variant-numeric: tabular-nums;
 }
 
+/* The longest line of a section title is 8.93em wide: it always fits on one row. */
+@utility h-xl {
+  font-size: clamp(2rem, min((100vw - 2 * var(--gutter)) / 9.1, 2.1rem + 3vw), 7rem);
+  @media (min-width: 64rem) {
+    font-size: min(7vw, (100vw - 2 * var(--gutter) - 27.5rem) / 8.9, 7rem);
+  }
+}
+
+@utility h-lg {
+  font-size: clamp(2.25rem, 5.2vw, 5.25rem);
+}
+
+@utility t-lede {
+  font-size: clamp(1.0625rem, 1.35vw, 1.3125rem);
+  line-height: 1.45;
+  letter-spacing: -0.008em;
+  text-wrap: pretty;
+}
+
+:root {
+  --gutter: clamp(1.25rem, 4vw, 3.5rem);
+  --section: clamp(5.5rem, 11vw, 10.5rem);
+  --wrap: 94rem;
+}
+@media (min-width: 108rem) {
+  :root {
+    --wrap: 104rem;
+  }
+}
+
 /* Component classes live in the components layer so utilities (lg:hidden, mt-*, …) always win. */
 @layer components {
-  /* Hero headline: as large as its longest line (--fit, in em) and the viewport height allow. */
-  .hero-title {
-    --pad: clamp(1.25rem, 4vw, 3.5rem);
-    --fit: var(--fit-base, 7.2);
-    font-size: clamp(2.75rem, min(calc((min(100vw, 92rem) - 2 * var(--pad)) / var(--fit)), 17.5svh), 10.5rem);
-  }
-  @media (min-width: 80rem) {
-    /* From xl up the intro sits beside the last lines, so the headline keeps to the left ~60%. */
-    .hero-title {
-      --fit: var(--fit-xl, 9.4);
-    }
-  }
-
   /* ------------------------------------------------------------------ *
    *  Motion
    * ------------------------------------------------------------------ */
-  /* Line-by-line reveal for headlines: each .mask clips its inner line. */
+  /* Line-by-line reveal for headlines: each .mask clips its inner line. Flex, so the negative
+     margins that make room for descenders add up instead of collapsing. */
+  .lines {
+    display: flex;
+    flex-direction: column;
+  }
   .mask {
     display: block;
     overflow: clip;
-    padding-block: 0.14em;
-    margin-block: -0.14em;
+    padding-block: 0.16em;
+    margin-block: -0.16em;
   }
   .mask > span {
     display: block;
-    transform: translateY(118%);
+    transform: translateY(125%);
     transition: transform 1.15s var(--ease-expo);
     transition-delay: var(--d, 0ms);
-    will-change: transform;
   }
   .is-in .mask > span,
   .mask.is-in > span {
@@ -157,10 +201,36 @@
       transform 1s var(--ease-expo);
     transition-delay: var(--d, 0ms);
   }
-  .reveal.is-in,
-  .is-in > .reveal-child {
+  .reveal.is-in {
     opacity: 1;
     transform: none;
+  }
+
+  /* Entrance that needs no JavaScript: used above the fold. */
+  .rise {
+    display: block;
+    overflow: clip;
+    padding-block: 0.16em;
+    margin-block: -0.16em;
+  }
+  .rise > span {
+    display: block;
+    animation: rise 1.15s var(--ease-expo) var(--d, 0ms) both;
+  }
+  @keyframes rise {
+    from {
+      transform: translateY(125%);
+    }
+  }
+  .fade-up {
+    animation: fade-up 1s var(--ease-expo) var(--d, 0ms) both;
+  }
+  @keyframes fade-up {
+    from {
+      /* Not a full 0: browsers would not count the text as shown until much later. */
+      opacity: 0.01;
+      transform: translateY(1.5rem);
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -170,68 +240,89 @@
       transform: none;
       transition: none;
     }
+    .rise > span,
+    .fade-up {
+      animation: none;
+    }
   }
 
   /* ------------------------------------------------------------------ *
    *  Buttons + links
    * ------------------------------------------------------------------ */
   .btn {
+    position: relative;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 0.625rem;
-    height: 3.25rem;
-    padding-inline: 1.5rem;
+    height: 3.5rem;
+    padding-inline: 1.625rem;
     border-radius: 999px;
     border: 1px solid transparent;
-    font-size: 0.9375rem;
+    font-size: 1rem;
     font-weight: 600;
-    letter-spacing: -0.01em;
+    letter-spacing: -0.012em;
     white-space: nowrap;
     transition:
       background-color 0.3s var(--ease-swift),
       color 0.3s var(--ease-swift),
-      border-color 0.3s var(--ease-swift);
+      border-color 0.3s var(--ease-swift),
+      transform 0.5s var(--ease-expo),
+      box-shadow 0.4s var(--ease-swift);
+  }
+  .btn:active {
+    transform: scale(0.975);
   }
   .btn-sm {
-    height: 2.625rem;
-    padding-inline: 1.125rem;
-    font-size: 0.875rem;
+    height: 2.75rem;
+    padding-inline: 1.25rem;
+    font-size: 0.9375rem;
   }
   .btn-ink {
     background: var(--color-ink);
     color: var(--color-paper);
   }
-  .btn-line {
-    border-color: rgb(12 12 13 / 0.22);
-    color: var(--color-ink);
+  .btn-blue {
+    background: var(--color-blue);
+    color: #fff;
   }
   .btn-white {
     background: #fff;
     color: var(--color-ink);
   }
-  .btn-ghost-light {
-    border-color: rgb(255 255 255 / 0.35);
-    color: #fff;
+  .btn-line {
+    border-color: rgb(12 12 13 / 0.22);
+    color: var(--color-ink);
+  }
+  .btn-ghost {
+    border-color: currentColor;
+    border-color: color-mix(in srgb, currentColor 34%, transparent);
+    color: inherit;
   }
   @media (hover: hover) {
     .btn-ink:hover {
       background: var(--color-blue);
       color: #fff;
     }
+    .btn-blue:hover {
+      background: #3646ff;
+      box-shadow: 0 1rem 2.5rem -0.75rem rgb(54 70 255 / 0.75);
+    }
+    .btn-white:hover {
+      background: var(--color-blue);
+      color: #fff;
+    }
+    .on-blue .btn-white:hover {
+      background: var(--color-ink);
+    }
     .btn-line:hover {
       background: var(--color-ink);
       border-color: var(--color-ink);
       color: var(--color-paper);
     }
-    .btn-white:hover {
-      background: var(--color-ink);
-      color: #fff;
-    }
-    .btn-ghost-light:hover {
-      background: #fff;
-      border-color: #fff;
-      color: var(--color-ink);
+    .btn-ghost:hover {
+      border-color: currentColor;
+      background: color-mix(in srgb, currentColor 10%, transparent);
     }
   }
 
@@ -293,29 +384,22 @@
     width: var(--pw);
     flex: none;
   }
-  .phone.hero-phone {
-    --pw: 12.5rem;
-  }
-  @media (min-width: 48rem) {
-    .phone.hero-phone {
-      --pw: clamp(9.5rem, 17vw, 16.5rem);
-    }
-  }
   .phone-body {
     position: relative;
     aspect-ratio: 390 / 819;
-    padding: calc(var(--pw) * 0.028);
+    padding: calc(var(--pw) * 0.03);
     border-radius: calc(var(--pw) * 0.155);
-    background: #0a0a0b;
+    background: #060607;
     box-shadow:
-      inset 0 0 0 1px rgb(255 255 255 / 0.12),
-      0 calc(var(--pw) * 0.14) calc(var(--pw) * 0.28) calc(var(--pw) * -0.12) rgb(0 0 0 / 0.6);
+      inset 0 0 0 1px rgb(255 255 255 / 0.24),
+      inset 0 0 0 calc(var(--pw) * 0.009) #1d1d22,
+      0 calc(var(--pw) * 0.14) calc(var(--pw) * 0.28) calc(var(--pw) * -0.1) rgb(0 0 0 / 0.62);
   }
   .phone-screen {
     position: relative;
     height: 100%;
     overflow: hidden;
-    border-radius: calc(var(--pw) * 0.128);
+    border-radius: calc(var(--pw) * 0.126);
     background: #000;
     container-type: size;
   }
@@ -344,18 +428,18 @@
 
   .browser {
     overflow: hidden;
-    border-radius: 0.625rem;
-    background: #0a0a0b;
+    border-radius: 0.875rem;
+    background: #0b0b0d;
     box-shadow:
-      inset 0 0 0 1px rgb(255 255 255 / 0.1),
-      0 2.75rem 5rem -2rem rgb(0 0 0 / 0.55);
+      inset 0 0 0 1px rgb(255 255 255 / 0.12),
+      0 2.75rem 5rem -2rem rgb(0 0 0 / 0.6);
   }
   .browser-bar {
     display: flex;
     align-items: center;
     gap: 0.75rem;
-    height: 2.375rem;
-    padding-inline: 0.875rem;
+    height: 2.5rem;
+    padding-inline: 1rem;
     color: rgb(255 255 255 / 0.62);
   }
   .browser-dots {
@@ -363,8 +447,8 @@
     gap: 0.375rem;
   }
   .browser-dots i {
-    width: 0.5rem;
-    height: 0.5rem;
+    width: 0.5625rem;
+    height: 0.5625rem;
     border-radius: 50%;
     background: rgb(255 255 255 / 0.2);
   }
@@ -399,63 +483,6 @@
     .browser-view img {
       transition: none !important;
       transform: none !important;
-    }
-  }
-
-  /* ------------------------------------------------------------------ *
-   *  Accordion (services) — animates height with grid rows
-   * ------------------------------------------------------------------ */
-  .acc-panel {
-    display: grid;
-    grid-template-rows: 0fr;
-    transition: grid-template-rows 0.7s var(--ease-expo);
-  }
-  .acc-panel[data-open="true"] {
-    grid-template-rows: 1fr;
-  }
-  .acc-panel > div {
-    overflow: hidden;
-  }
-  .acc-inner {
-    opacity: 0;
-    transform: translateY(0.75rem);
-    transition:
-      opacity 0.5s var(--ease-swift),
-      transform 0.7s var(--ease-expo);
-  }
-  .acc-panel[data-open="true"] .acc-inner {
-    opacity: 1;
-    transform: none;
-    transition-delay: 0.08s;
-  }
-  .acc-icon {
-    position: relative;
-    width: 0.875rem;
-    height: 0.875rem;
-    flex: none;
-  }
-  .acc-icon::before,
-  .acc-icon::after {
-    content: "";
-    position: absolute;
-    top: 50%;
-    left: 0;
-    width: 100%;
-    height: 1.5px;
-    background: currentColor;
-    transition: transform 0.6s var(--ease-expo);
-  }
-  .acc-icon::after {
-    transform: rotate(90deg);
-  }
-  [aria-expanded="true"] .acc-icon::after {
-    transform: rotate(0deg);
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .acc-panel,
-    .acc-inner {
-      transition: none;
     }
   }
 
@@ -497,6 +524,75 @@
     }
   }
 
+  /* Vertical flutes: the same glass as the hero, as a quiet texture. */
+  .flutes {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: repeating-linear-gradient(
+      90deg,
+      rgb(255 255 255 / 0.08) 0,
+      rgb(255 255 255 / 0) 0.75rem,
+      rgb(0 0 0 / 0.06) 2rem,
+      rgb(255 255 255 / 0.08) 2rem
+    );
+  }
+
+  /* Accordion: animates height with grid rows. */
+  .acc-panel {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.7s var(--ease-expo);
+  }
+  .acc-panel[data-open="true"] {
+    grid-template-rows: 1fr;
+  }
+  .acc-panel > div {
+    overflow: hidden;
+  }
+  .acc-inner {
+    opacity: 0;
+    transform: translateY(0.75rem);
+    transition:
+      opacity 0.5s var(--ease-swift),
+      transform 0.7s var(--ease-expo);
+  }
+  .acc-panel[data-open="true"] .acc-inner {
+    opacity: 1;
+    transform: none;
+    transition-delay: 0.08s;
+  }
+  .acc-icon {
+    position: relative;
+    width: 0.9375rem;
+    height: 0.9375rem;
+    flex: none;
+  }
+  .acc-icon::before,
+  .acc-icon::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    margin-top: -1px;
+    background: currentColor;
+    transition: transform 0.6s var(--ease-expo);
+  }
+  .acc-icon::after {
+    transform: rotate(90deg);
+  }
+  [aria-expanded="true"] .acc-icon::after {
+    transform: rotate(0deg);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .acc-panel,
+    .acc-inner {
+      transition: none;
+    }
+  }
+
   /* Floating WhatsApp shortcut (see FloatingCta.jsx). */
   .floating-cta {
     opacity: 0;
@@ -521,7 +617,7 @@
   }
   @media (hover: hover) {
     .floating-cta:hover {
-      background: var(--color-ink);
+      background: #3646ff;
     }
     .floating-cta:hover .floating-cta-label,
     .floating-cta:focus-visible .floating-cta-label {
@@ -533,58 +629,6 @@
     .floating-cta {
       transform: none;
       transition: opacity 0.2s linear;
-    }
-  }
-
-  /* Inputs of the WhatsApp brief: big type, underline only. */
-  .brief-input {
-    appearance: none;
-    background: transparent;
-    border: 0;
-    border-bottom: 2px solid rgb(255 255 255 / 0.45);
-    border-radius: 0;
-    color: #fff;
-    font: inherit;
-    letter-spacing: inherit;
-    padding: 0 0 0.1em;
-    min-width: 0;
-    transition: border-color 0.25s var(--ease-swift);
-  }
-  .brief-input::placeholder {
-    color: rgb(255 255 255 / 0.62);
-    opacity: 1;
-  }
-  .brief-input:hover {
-    border-bottom-color: rgb(255 255 255 / 0.75);
-  }
-  .brief-input:focus {
-    outline: none;
-    border-bottom-color: #fff;
-  }
-
-  .chip {
-    display: inline-flex;
-    align-items: center;
-    border: 1.5px solid rgb(255 255 255 / 0.45);
-    border-radius: 999px;
-    padding: 0.12em 0.6em 0.16em;
-    color: #fff;
-    font: inherit;
-    letter-spacing: inherit;
-    line-height: 1.15;
-    transition:
-      background-color 0.25s var(--ease-swift),
-      color 0.25s var(--ease-swift),
-      border-color 0.25s var(--ease-swift);
-  }
-  .chip[aria-checked="true"] {
-    background: #fff;
-    border-color: #fff;
-    color: var(--color-blue);
-  }
-  @media (hover: hover) {
-    .chip:not([aria-checked="true"]):hover {
-      border-color: #fff;
     }
   }
 }

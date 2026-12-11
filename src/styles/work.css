@@ -1,0 +1,341 @@
+@layer components {
+  .work {
+    position: relative;
+    padding-block: calc(var(--section) + 2rem) var(--section);
+    background: var(--color-paper);
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  Project cards
+   * ------------------------------------------------------------------ */
+  .case-list {
+    display: grid;
+    gap: 1.25rem;
+    margin-top: clamp(2.25rem, 5vw, 4.5rem);
+  }
+  .case {
+    scroll-margin-top: 5.75rem;
+  }
+  .case-in {
+    position: relative;
+    display: grid;
+    overflow: clip;
+    border-radius: clamp(1.5rem, 2.4vw, 2.25rem);
+    background: var(--bg);
+    color: var(--fg);
+  }
+  .case-copy {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    padding: 1.75rem 1.5rem 0;
+  }
+  .case-kind {
+    margin-top: 0.875rem;
+    font-size: 1.0625rem;
+    font-weight: 500;
+    line-height: 1.35;
+    letter-spacing: -0.012em;
+    text-wrap: balance;
+  }
+  .case-summary {
+    display: none;
+  }
+  .case-keys {
+    display: none;
+  }
+  .case-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.625rem;
+    margin-top: 1.5rem;
+  }
+  .case-actions .btn {
+    flex: 1 1 auto;
+    height: 3.25rem;
+    padding-inline: 1.125rem;
+  }
+  .case-visit {
+    background: var(--fg);
+    color: var(--bg);
+  }
+  .case[style*="#ffc21a"] .case-visit {
+    color: #fff;
+  }
+  @media (hover: hover) {
+    .case-visit:hover {
+      background: var(--color-blue);
+      color: #fff;
+    }
+  }
+
+  .case-stage {
+    position: relative;
+    display: block;
+    height: 24rem;
+    margin-top: 1.75rem;
+    overflow: hidden;
+  }
+  .case-stage .browser {
+    display: none;
+  }
+  .case-phone {
+    --pw: min(15.5rem, 64vw);
+    margin-inline: auto;
+  }
+
+  @media (min-width: 40rem) and (max-width: 63.99rem) {
+    .case-in {
+      grid-template-columns: minmax(0, 1fr) 17rem;
+    }
+    .case-copy {
+      padding: 2.25rem 0 2.25rem 2.25rem;
+    }
+    .case-actions {
+      margin-top: auto;
+      padding-top: 2rem;
+    }
+    .case-actions .btn {
+      flex: none;
+    }
+    .case-stage {
+      height: 100%;
+      min-height: 23rem;
+      margin-top: 0;
+    }
+    .case-phone {
+      --pw: 13.5rem;
+      margin: 2.25rem auto 0;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .case-in {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      height: clamp(34rem, calc(100svh - 7.25rem), 46rem);
+    }
+    .case-copy {
+      padding: clamp(2rem, 3.1vw, 3.25rem);
+      padding-right: 1rem;
+    }
+    .case-summary {
+      display: -webkit-box;
+      max-width: 29rem;
+      margin-top: 0.75rem;
+      overflow: hidden;
+      font-size: clamp(0.9375rem, 1.1vw, 1.0625rem);
+      line-height: 1.5;
+      opacity: 0.86;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 4;
+    }
+    .case-keys {
+      display: grid;
+      gap: 0.5rem;
+      margin-top: 1.25rem;
+      font-size: clamp(0.9375rem, 1.1vw, 1.0625rem);
+      font-weight: 550;
+      letter-spacing: -0.012em;
+    }
+    .case-keys li {
+      display: flex;
+      align-items: center;
+      gap: 0.625rem;
+    }
+    .case-actions {
+      margin-top: auto;
+      padding-top: 1.25rem;
+    }
+    .case-actions .btn {
+      flex: none;
+      height: 3.5rem;
+      padding-inline: 1.5rem;
+    }
+    .case-stage {
+      height: auto;
+      margin-top: 0;
+      overflow: visible;
+    }
+    .case-stage .browser {
+      position: absolute;
+      top: 13%;
+      left: 11%;
+      display: block;
+      width: 112%;
+    }
+    .case-phone {
+      --pw: clamp(9.5rem, 14.2vw, 14rem);
+      position: absolute;
+      bottom: -7%;
+      left: 1%;
+      margin: 0;
+    }
+  }
+  @media (hover: hover) and (min-width: 64rem) {
+    .case-stage {
+      cursor: none;
+    }
+    .case-stage .browser,
+    .case-phone {
+      transition: transform 1s var(--ease-expo);
+    }
+    .case-stage:hover .browser {
+      transform: translateX(-1.5%) translateY(-1%);
+    }
+    .case-stage:hover .case-phone {
+      transform: translateY(-5%);
+    }
+  }
+
+  /* Stacking: each card pins and the next one slides over it. */
+  @media (min-width: 64rem) and (min-height: 38rem) and (prefers-reduced-motion: no-preference) {
+    .case {
+      position: sticky;
+      top: 5.75rem;
+    }
+    .case-in {
+      transform: scale(calc(1 - var(--cover, 0) * 0.055));
+      transform-origin: 50% 0;
+      will-change: transform;
+    }
+    .case-in::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      background: #000;
+      opacity: calc(var(--cover, 0) * 0.4);
+      pointer-events: none;
+    }
+  }
+
+  .follower {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 40;
+    pointer-events: none;
+    visibility: hidden;
+  }
+  .follower > span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+    width: 7.25rem;
+    height: 7.25rem;
+    margin: -3.625rem 0 0 -3.625rem;
+    border-radius: 50%;
+    background: var(--color-blue);
+    color: #fff;
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    transform: scale(0);
+    transition: transform 0.5s var(--ease-expo);
+  }
+  .follower[data-on="true"] > span {
+    transform: none;
+  }
+  @media (hover: hover) and (min-width: 64rem) {
+    .follower {
+      visibility: visible;
+    }
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  Case details
+   * ------------------------------------------------------------------ */
+  .sheet {
+    position: fixed;
+    inset: auto 0 0;
+    width: 100%;
+    max-width: none;
+    max-height: 92dvh;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+    border-radius: 1.75rem 1.75rem 0 0;
+    background: var(--color-paper);
+    color: var(--color-ink);
+  }
+  .sheet[open] {
+    animation: sheet-up 0.65s var(--ease-expo) both;
+  }
+  .sheet::backdrop {
+    background: rgb(8 8 10 / 0.72);
+    backdrop-filter: blur(6px);
+    animation: sv-fade 0.3s linear both;
+  }
+  @keyframes sheet-up {
+    from {
+      transform: translateY(100%);
+    }
+  }
+  .sheet-in {
+    max-height: 92dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .sheet-head {
+    display: flex;
+    align-items: start;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.75rem 1.5rem 1.75rem;
+  }
+  .sheet-close {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 3rem;
+    height: 3rem;
+    margin: -0.25rem -0.25rem 0 0;
+    border-radius: 50%;
+    background: color-mix(in srgb, currentColor 16%, transparent);
+    transition: background-color 0.3s var(--ease-swift);
+  }
+  .sheet-close:hover {
+    background: color-mix(in srgb, currentColor 30%, transparent);
+  }
+  .sheet-foot {
+    position: sticky;
+    bottom: 0;
+    padding: 0.875rem 1.5rem max(0.875rem, env(safe-area-inset-bottom));
+    background: linear-gradient(transparent, var(--color-paper) 1.25rem);
+  }
+  @media (min-width: 48rem) {
+    .sheet {
+      inset: 0.75rem 0.75rem 0.75rem auto;
+      width: 35rem;
+      max-height: none;
+      height: calc(100dvh - 1.5rem);
+      border-radius: 2rem;
+    }
+    .sheet[open] {
+      animation-name: sheet-side;
+    }
+    .sheet-in {
+      height: 100%;
+      max-height: none;
+    }
+    .sheet-head {
+      padding: 2.25rem;
+    }
+    .sheet-foot {
+      padding: 1rem 2.25rem 1.75rem;
+    }
+  }
+  @keyframes sheet-side {
+    from {
+      transform: translateX(105%);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sheet[open] {
+      animation: none;
+    }
+  }
+}

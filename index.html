@@ -4,9 +4,9 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 
-    <title>ADURIX — Estudio de diseño y desarrollo web · Córdoba, Argentina</title>
-    <meta name="description" content="Diseñamos y programamos tiendas online, sistemas de pedidos para gastronomía, sitios corporativos y software a medida. Sin plantillas ni comisiones por venta." />
-    <meta name="theme-color" content="#f3f2ee" />
+    <title>ADURIX — Páginas web y sistemas de pedidos a medida · Córdoba</title>
+    <meta name="description" content="Páginas web, tiendas online y sistemas de pedidos para negocios de Córdoba y Villa Carlos Paz. Diseño a medida y 0% de comisión por venta." />
+    <meta name="theme-color" content="#0c0c0d" />
     <meta name="color-scheme" content="light" />
 
     <!-- Identidad -->
@@ -15,33 +15,34 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
 
-    <!-- Open Graph / vista previa en WhatsApp -->
+    <!-- Open Graph / vista previa en WhatsApp e Instagram -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="ADURIX" />
     <meta property="og:locale" content="es_AR" />
     <meta property="og:locale:alternate" content="en_US" />
     <meta property="og:title" content="ADURIX — Webs a medida que venden por vos" />
-    <meta property="og:description" content="Estudio de diseño y desarrollo web en Córdoba, Argentina. Tiendas online, sistemas de pedidos y software a medida. Mirá los proyectos en vivo." />
+    <meta property="og:description" content="Páginas web, tiendas online y sistemas de pedidos en Córdoba, Argentina. Sin plantillas y con 0% de comisión. Mirá los trabajos en vivo." />
     <meta property="og:image" content="/og.jpg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="ADURIX — Webs a medida que venden por vos" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content="/og.jpg" />
+
+    <!-- Sin JavaScript, el contenido se muestra igual (sin animaciones de entrada). -->
+    <noscript>
+      <style>
+        .reveal,
+        .mask > span {
+          opacity: 1 !important;
+          transform: none !important;
+        }
+      </style>
+    </noscript>
   </head>
 
   <body>
-    <div id="root"></div>
-    <noscript>
-      <div style="max-width: 40rem; margin: 4rem auto; padding: 0 1.5rem; font-family: system-ui, sans-serif; line-height: 1.5">
-        <h1>ADURIX — Estudio de diseño y desarrollo web</h1>
-        <p>
-          Diseñamos y programamos tiendas online, sistemas de pedidos para gastronomía, sitios corporativos y software a medida, desde Córdoba,
-          Argentina. Este sitio necesita JavaScript para mostrarse completo.
-        </p>
-        <p><a href="https://api.whatsapp.com/send?phone=5493517705849">Escribinos por WhatsApp: +54 9 351 770 5849</a></p>
-      </div>
-    </noscript>
+    <div id="root"><!--app--></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
