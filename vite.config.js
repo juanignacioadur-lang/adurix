@@ -4,9 +4,8 @@ import tailwindcss from '@tailwindcss/vite'
 import { es } from './src/content/es.js'
 
 // Public address of the site: search engines and link previews (WhatsApp, Instagram) need it.
-// When the studio gets its own domain, set SITE_URL in the hosting build settings
-// (e.g. SITE_URL=https://tudominio.com) and update public/robots.txt and public/sitemap.xml.
-const siteUrl = (process.env.SITE_URL || 'https://adurix.pages.dev').replace(/\/$/, '')
+// It also appears in public/robots.txt, public/sitemap.xml and functions/_middleware.js.
+const siteUrl = 'https://adurix.dev'
 
 const PRELOAD_FONTS = /(archivo-latin-wdth-normal)[^/]*\.woff2$/
 
